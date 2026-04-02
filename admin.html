@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruitora Admin - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: var(--light); display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--dark); color: white; padding: 20px; transition: 0.3s; }
+        .sidebar-header { font-size: 1.5rem; font-weight: 700; margin-bottom: 40px; display: flex; align-items: center; gap: 10px; color: var(--primary); }
+        .nav-item { padding: 15px; display: flex; align-items: center; gap: 15px; cursor: pointer; border-radius: 10px; transition: 0.3s; color: #cbd5e0; margin-bottom: 5px; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item i { width: 20px; }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--white); padding: 25px; border-radius: 15px; box-shadow: var(--shadow); border-left: 5px solid var(--primary); }
+        .stat-card h3 { font-size: 0.9rem; color: #718096; text-transform: uppercase; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 700; color: var(--dark); }
+
+        /* Data Table */
+        .card { background: var(--white); border-radius: 15px; box-shadow: var(--shadow); padding: 25px; margin-bottom: 30px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .btn-add { background: var(--primary); color: white; }
+        .btn-add:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid #edf2f7; color: #718096; font-weight: 600; }
+        td { padding: 15px; border-bottom: 1px solid #edf2f7; vertical-align: middle; }
+        .product-img { width: 45px; height: 45px; border-radius: 8px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        
+        .action-btns { display: flex; gap: 10px; }
+        .action-btn { border: none; background: none; cursor: pointer; font-size: 1.1rem; }
+        .edit-btn { color: var(--secondary); }
+        .delete-btn { color: #e53e3e; }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; width: 500px; padding: 30px; border-radius: 15px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+
+        #emojiGrid::-webkit-scrollbar {
+             width: 10px;
+          }
+        #emojiGrid::-webkit-scrollbar-thumb {
+             background: #3f4848;
+             border-radius: 10px;
+          }
+        #emojiGrid::-webkit-scrollbar-track {
+             background: #e06a6a;
+          }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-leaf"></i> Fruitora Admin</div>
+        <div class="nav-item active"><i class="fas fa-chart-line"></i> Dashboard</div>
+        <div class="nav-item"><i class="fas fa-apple-whole"></i> Products</div>
+        <div class="nav-item"><i class="fas fa-tags"></i> Categories</div>
+        <div class="nav-item"><i class="fas fa-shopping-cart"></i> Orders</div>
+        <div class="nav-item"><i class="fas fa-cog"></i> Settings</div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2>Dashboard Overview</h2>
+            <div class="user-profile">Admin Sakitha</div>
+        </div>
+
+        <div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Products</h3>
+        <div class="value" id="count-products">0</div>
+    </div>
+    <div class="stat-card" style="border-color: var(--secondary);">
+        <h3>Total Orders</h3>
+        <div class="value" id="count-orders">0</div> </div>
+    <div class="stat-card" style="border-color: #F6AD55;">
+        <h3>Revenue</h3>
+        <div class="value" id="total-revenue">$0.00</div> </div>
+        <div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-search"></i> Fruit Emoji Helper</h3>
+        <input type="text" id="emojiSearch" placeholder="Search fruit name..." 
+               style="width: 300px; padding: 8px; border: 3px solid #ce6767; border-radius: 8px;">
+    </div>
+        <div id="emojiGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; max-height: 200px; overflow-y: auto; padding: 10px; background: #ece2b8; border-radius: 10px;">
+        </div>
+    </div>
+    </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Product Inventory</h3>
+                <button class="btn btn-add" onclick="openModal()"><i class="fas fa-plus"></i> Add Fruit</button>
+            </div>
+            <table id="product-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="fruitModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Add New Fruit</h3>
+            <form id="fruitForm" style="margin-top: 20px;">
+                <input type="hidden" id="fruit_id">
+                <div class="form-group">
+                    <label>Fruit Name</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                      <label>Category</label>
+                           <select id="category_id" name="category_id" required>
+                           <option value="">-- Select Category --</option>
+                           </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (Rs.)</label>
+                        <input type="number" step="0.01" id="price" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" id="stock" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Badge (e.g. New, Sale)</label>
+                        <input type="text" id="badge">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Image URL (or emoji)</label>
+                    <input type="text" id="image" placeholder="e.g. uploads/apple.jpg">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closeModal()" style="background: #eee;">Cancel</button>
+                    <button type="submit" class="btn btn-add">Save Fruit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+       // --- 1. Load Statistics (Orders, Revenue, Products) ---
+async function loadStats() {
+    try {
+        const response = await fetch('api/admin/get_stats.php');
+        const stats = await response.json();
+        
+        document.getElementById('count-products').textContent = stats.total_products;
+        document.getElementById('count-orders').textContent = stats.total_orders;
+        
+        // Target the Revenue card specifically by its border color
+        const revenueElement = document.querySelector('.stat-card[style*="border-color: #F6AD55"] .value');
+        if (revenueElement) {
+            revenueElement.textContent = `$${parseFloat(stats.total_revenue).toFixed(2)}`;
+        }
+    } catch (err) {
+        console.error("Error loading stats:", err);
+    }
+}
+
+// --- 2. Load Categories (CRITICAL FIX: This fills the dropdown) ---
+async function loadCategories() {
+    try {
+        const response = await fetch('api/get_categories.php');
+        const categories = await response.json();
+        const select = document.getElementById('category_id');
+        
+        if (categories.length > 0) {
+            select.innerHTML = categories.map(c => 
+                `<option value="${c.id}">${c.name}</option>`
+            ).join('');
+        } else {
+            select.innerHTML = '<option value="">No categories found</option>';
+        }
+    } catch (err) {
+        console.error("Error loading categories:", err);
+    }
+}
+
+// --- 3. Load Product Table ---
+async function loadProducts() {
+    try {
+        const response = await fetch('api/get_products.php');
+        const products = await response.json();
+        const list = document.getElementById('product-list');
+        
+        list.innerHTML = products.map(p => `
+            <tr>
+                <td><div class="product-img">${p.image && p.image.includes('/') ? `<img src="${p.image}" width="30">` : (p.image || '🍎')}</div></td>
+                <td><strong>${p.name}</strong></td>
+                <td>${p.category_name || 'Uncategorized'}</td>
+                <td>Rs.${p.price}</td>
+                <td style="color: ${p.stock < 10 ? 'red' : 'inherit'}">
+                    <strong>${p.stock}</strong>
+                </td>
+                <td>
+                    <div class="action-btns">
+                        <button class="action-btn delete-btn" onclick="deleteProduct(${p.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error("Error loading products:", err);
+    }
+}
+
+// --- 4. Add Fruit Function ---
+document.getElementById('fruitForm').onsubmit = async function(e) {
+    e.preventDefault();
+    
+    // Ensure we have a category selected
+    const catId = document.getElementById('category_id').value;
+    if (!catId) {
+        alert("Please select a category first.");
+        return;
+    }
+
+    const formData = {
+        name: document.getElementById('name').value,
+        category_id: catId,
+        price: document.getElementById('price').value,
+        stock: document.getElementById('stock').value,
+        badge: document.getElementById('badge').value,
+        image: document.getElementById('image').value || '🍎'
+    };
+
+    try {
+        const response = await fetch('api/admin/add_product.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            closeModal();
+            loadProducts();
+            loadStats();
+            this.reset();
+        } else {
+            alert("Error: " + (result.message || "Could not save fruit"));
+        }
+    } catch (err) {
+        console.error("Submit error:", err);
+        alert("Server error. Check if XAMPP is running.");
+    }
+};
+
+// --- 5. Delete Function ---
+async function deleteProduct(id) {
+    if (!confirm('Are you sure you want to delete this fruit?')) return;
+
+    try {
+        const response = await fetch('api/admin/delete_product.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id })
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            loadProducts();
+            loadStats();
+        }
+    } catch (err) {
+        alert("Error deleting fruit.");
+    }
+}
+
+// Modal Controls
+function openModal() { document.getElementById('fruitModal').classList.add('active'); }
+function closeModal() { document.getElementById('fruitModal').classList.remove('active'); }
+
+// Run all initial loaders when page loads
+window.onload = function() {
+    loadProducts();
+    loadStats();
+    loadCategories();
+};
+// List of fruit emojis and names
+const fruitEmojis = [
+    { name: 'Apple', emoji: '🍎' }, { name: 'Green Apple', emoji: '🍏' },
+    { name: 'Pear', emoji: '🍐' }, { name: 'Orange', emoji: '🍊' },
+    { name: 'Lemon', emoji: '🍋' }, { name: 'Banana', emoji: '🍌' },
+    { name: 'Watermelon', emoji: '🍉' }, { name: 'Grapes', emoji: '🍇' },
+    { name: 'Strawberry', emoji: '🍓' }, { name: 'Blueberries', emoji: '🫐' },
+    { name: 'Melon', emoji: '🍈' }, { name: 'Cherry', emoji: '🍒' },
+    { name: 'Peach', emoji: '🍑' }, { name: 'Mango', emoji: '🥭' },
+    { name: 'Pineapple', emoji: '🍍' }, { name: 'Coconut', emoji: '🥥' },
+    { name: 'Kiwi', emoji: '🥝' }, { name: 'Tomato', emoji: '🍅' },
+    { name: 'Eggplant', emoji: '🍆' }, { name: 'Avocado', emoji: '🥑' },
+    { name: 'Broccoli', emoji: '🥦' }, { name: 'Corn', emoji: '🌽' },
+    { name: 'Carrot', emoji: '🥕' }, { name: 'Olive', emoji: '🫒' }
+];
+
+function renderEmojiHelper(filter = '') {
+    const grid = document.getElementById('emojiGrid');
+    const filtered = fruitEmojis.filter(f => f.name.toLowerCase().includes(filter.toLowerCase()));
+    
+    grid.innerHTML = filtered.map(f => `
+        <div onclick="copyEmoji('${f.emoji}', '${f.name}')" 
+             title="Click to copy ${f.name}"
+             style="cursor: pointer; text-align: center; padding: 10px; background: white; border-radius: 8px; border: 1px solid #eee; transition: 0.2s;"
+             onmouseover="this.style.background='#fff0f0'" 
+             onmouseout="this.style.background='white'">
+            <div style="font-size: 1.5rem;">${f.emoji}</div>
+            <div style="font-size: 0.7rem; color: #666; margin-top: 5px;">${f.name}</div>
+        </div>
+    `).join('');
+}
+
+// Function to copy emoji to clipboard
+function copyEmoji(emoji, name) {
+    navigator.clipboard.writeText(emoji).then(() => {
+        // Optional: show a small toast or alert
+        alert(`Copied ${emoji} (${name}) to clipboard!`);
+    });
+}
+
+// Event listener for search
+document.getElementById('emojiSearch').addEventListener('input', (e) => {
+    renderEmojiHelper(e.target.value);
+});
+
+// Initialize the helper when page loads
+window.addEventListener('load', () => {
+    renderEmojiHelper();
+});
+    </script>
+</body>
+</html>
